@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { parseWork } from '../src/features/works/workResponse'
 import { isWorks } from '../src/features/works/workStorage'
-import { resolveConnectSrc } from '../vite.config'
+import { resolveApiOrigin, resolveConnectSrc } from '../vite.config'
 import { createSampleWorks } from './fixtures/sampleWorks'
 test('보관함 요약은 원고 본문 없이 조회하고 잘못된 개수 타입은 거절한다', () => {
   const raw = {
@@ -46,14 +46,20 @@ test('기존 사건은 그대로 읽고 새 사건 설명의 형식을 검증한
   expect(isWorks([{ ...work, events: [{ ...event, description: '가'.repeat(2001) }] }])).toBe(false)
 })
 test('운영 빌드 CSP connect-src는 지정된 API 출처만 허용하고 경로가 포함된 주소를 거절한다', () => {
-  expect(resolveConnectSrc('production', 'https://api.magister.example.com/')).toBe(
+  const apiOrigin = resolveApiOrigin(' https://api.magister.example.com/ ', true)
+  expect(resolveConnectSrc('production', apiOrigin)).toBe(
     "connect-src 'self' https://api.magister.example.com",
   )
-  expect(resolveConnectSrc('production', undefined)).toBe("connect-src 'self'")
-  expect(resolveConnectSrc('development', undefined)).toBe(
+  expect(resolveConnectSrc('production', resolveApiOrigin(undefined))).toBe("connect-src 'self'")
+  expect(resolveConnectSrc('development', resolveApiOrigin(undefined))).toBe(
     "connect-src 'self' http://localhost:8080 http://127.0.0.1:8080",
   )
-  expect(() => resolveConnectSrc('production', 'https://api.magister.example.com/api')).toThrow(
+  expect(() => resolveApiOrigin('https://api.magister.example.com/api', true)).toThrow(
     'VITE_API_URL',
   )
+  expect(() => resolveApiOrigin('https://user:secret@api.magister.example.com', true)).toThrow(
+    'VITE_API_URL',
+  )
+  expect(() => resolveApiOrigin('http://api.magister.example.com', true)).toThrow('HTTPS')
+  expect(() => resolveApiOrigin(undefined, true)).toThrow('VITE_API_URL')
 })

@@ -35,6 +35,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import tools.jackson.databind.ObjectMapper;
 
+import java.net.URI;
 import java.util.List;
 
 @Configuration
@@ -76,6 +77,8 @@ public class SecurityConfig {
                 allowedOrigins.stream()
                         .map(String::strip)
                         .filter(origin -> !origin.isEmpty())
+                        .map(SecurityConfig::validateCorsOrigin)
+                        .distinct()
                         .toList());
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
@@ -85,6 +88,26 @@ public class SecurityConfig {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);
         return source;
+    }
+
+    private static String validateCorsOrigin(String origin) {
+        String errorMessage = "CORS_ALLOWED_ORIGINS must contain comma-separated HTTP(S) origins.";
+        URI uri;
+        try {
+            uri = URI.create(origin);
+        } catch (IllegalArgumentException exception) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+
+        if (!("https".equals(uri.getScheme()) || "http".equals(uri.getScheme()))
+                || uri.getHost() == null
+                || uri.getRawUserInfo() != null
+                || uri.getRawQuery() != null
+                || uri.getRawFragment() != null
+                || !("".equals(uri.getRawPath()) || "/".equals(uri.getRawPath()))) {
+            throw new IllegalArgumentException(errorMessage);
+        }
+        return origin.endsWith("/") ? origin.substring(0, origin.length() - 1) : origin;
     }
 
     @Bean
