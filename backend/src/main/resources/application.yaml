@@ -114,6 +114,9 @@ spring:
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:validate}
 
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
 gemini:
   direct-endpoint-enabled: ${GEMINI_DIRECT_ENDPOINT_ENABLED:false}
 

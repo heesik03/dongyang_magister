@@ -31,7 +31,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.net.URI;
 
 @ActiveProfiles("test")
-@SpringBootTest
+@SpringBootTest(properties = "cors.allowed-origins=http://localhost:5173,https://magister.example.com/")
 @AutoConfigureMockMvc
 class UserAuthenticationTests {
     @Autowired MockMvc mvc;
@@ -221,13 +221,13 @@ class UserAuthenticationTests {
     void allowsConfiguredCorsOriginAndRejectsDisallowedOrigin() throws Exception {
         mvc.perform(
                         options("/api/user")
-                                .header("Origin", "http://localhost:5173")
+                                .header("Origin", "https://magister.example.com")
                                 .header("Access-Control-Request-Method", "POST")
                                 .header(
                                         "Access-Control-Request-Headers",
                                         "Content-Type, X-CSRF-TOKEN"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
+                .andExpect(header().string("Access-Control-Allow-Origin", "https://magister.example.com"))
                 .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
 
         mvc.perform(
