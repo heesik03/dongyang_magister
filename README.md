@@ -46,6 +46,10 @@
 
 <br />
 
+## 배포 아키텍처
+
+![Vercel에서 제공하는 React 앱이 Railway의 Docker 기반 Spring Boot API를 호출하고, 백엔드는 Cloudtype의 MariaDB, Gemini API, 국가유산청 및 한국민족문화대백과사전 API에 연결됩니다.](./architecture.png)
+
 ## 기술 스택 및 실행 방법
 
 | 영역 | 기술 구성 |
